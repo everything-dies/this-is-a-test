@@ -1,0 +1,16 @@
+package.json
+  h_c82b19fdcb9818 4-9,15-16
+packages/tiat/package.json
+  h_c82b19fdcb9818 4-10,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "791ca204b7f52931ad355304747ed1c931a69a78",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
