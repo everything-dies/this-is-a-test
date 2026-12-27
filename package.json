@@ -1,0 +1,52 @@
+{
+  "name": "@everything-dies/this-is-a-test",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "this-is-a-test": "./src/cli.mjs",
+    "tiat": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./schema": {
+      "types": "./src/schema.d.ts",
+      "import": "./src/schema.mjs"
+    },
+    "./adapter": {
+      "types": "./src/adapter.d.ts",
+      "import": "./src/adapter.mjs"
+    },
+    "./drift": {
+      "types": "./src/drift.d.ts",
+      "import": "./src/drift.mjs"
+    },
+    "./rehydrate": {
+      "types": "./src/rehydrate.d.ts",
+      "import": "./src/rehydrate.mjs"
+    },
+    "./generate": {
+      "types": "./src/generate.d.ts",
+      "import": "./src/generate.mjs"
+    },
+    "./cli": "./src/cli.mjs",
+    "./privacy": {
+      "types": "./src/privacy.d.ts",
+      "import": "./src/privacy.mjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "src",
+    "extension",
+    "README.md",
+    "LICENSE"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@everything-dies/tiat",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@everything-dies/this-is-a-test": "0.1.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./schema": {
+      "types": "./schema.d.ts",
+      "import": "./schema.mjs"
+    },
+    "./adapter": {
+      "types": "./adapter.d.ts",
+      "import": "./adapter.mjs"
+    },
+    "./drift": {
+      "types": "./drift.d.ts",
+      "import": "./drift.mjs"
+    },
+    "./rehydrate": {
+      "types": "./rehydrate.d.ts",
+      "import": "./rehydrate.mjs"
+    },
+    "./generate": {
+      "types": "./generate.d.ts",
+      "import": "./generate.mjs"
+    },
+    "./privacy": {
+      "types": "./privacy.d.ts",
+      "import": "./privacy.mjs"
+    }
+  },
+  "bin": {
+    "tiat": "./cli.mjs"
+  },
+  "files": [
+    "*.mjs",
+    "*.d.ts"
+  ]
+}

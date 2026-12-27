@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "This Is a Test",
+  "version": "0.1.0",
+  "description": "Capture and review a flow for handoff.",
+  "permissions": ["sidePanel", "activeTab", "scripting"],
+  "action": {"default_title": "This Is a Test"},
+  "background": {"service_worker": "background.js", "type": "module"},
+  "side_panel": {"default_path": "sidepanel.html"}
+}
