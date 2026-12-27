@@ -1,6 +1,13 @@
 {
   "name": "@everything-dies/tiat",
   "version": "0.1.0",
+  "description": "Short alias package for @everything-dies/this-is-a-test.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/everything-dies/this-is-a-test.git",
+    "directory": "packages/tiat"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -39,7 +46,7 @@
     }
   },
   "bin": {
-    "tiat": "./cli.mjs"
+    "tiat": "cli.mjs"
   },
   "files": [
     "*.mjs",
