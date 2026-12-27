@@ -1,4 +1,4 @@
-import { renderJourneyMarkdown } from './shared/adapter.mjs';
+import { renderJourneyMarkdown, placementDescription } from './shared/adapter.mjs';
 import { lintExport } from './shared/privacy.mjs';
 import { forkJourney } from './shared/rehydrate.mjs';
 import { getExporters } from './shared/exporters.mjs';
@@ -7,7 +7,7 @@ let journey, currentNote, currentStep, noteIndex, anchor, kind;
 const status=text=>$('status').textContent=text;
 const show=id=>{for(const name of ['ready','recording','review']) $(name).hidden=name!==id; $('indicator').textContent=id==='recording'?'● Recording':'';};
 const button=(text,action)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',action);return b;};
-const description=s=>s.op==='navigate'?`Opened ${s.routePattern || s.route}`:s.op==='fill'?`Entered text in ${s.target?.aria?.name || s.target?.flowId || 'a field'}`:`${s.op==='click'?'Clicked':s.op==='press'?'Pressed a key on':'Used'} ${s.target?.aria?.name || s.target?.flowId || s.target?.testId || 'an item'}`;
+const description=s=>(s.op==='navigate'?`Opened ${s.routePattern || s.route}`:s.op==='fill'?`Entered text in ${s.target?.aria?.name || s.target?.flowId || 'a field'}`:`${s.op==='click'?'Clicked':s.op==='press'?'Pressed a key on':'Used'} ${s.target?.aria?.name || s.target?.flowId || s.target?.testId || 'an item'}`) + (s.op === 'navigate' ? '' : placementDescription(s.target?.within));
 function openNote(step,index) { currentStep=step; noteIndex=index; currentNote=index===undefined?{text:''}:step.postIts[index]; kind=currentNote.kind; anchor=currentNote.anchor; $('note-text').value=currentNote.text; $('anchor-status').textContent=anchor?'Item selected':''; for(const b of $('tags').children) b.setAttribute('aria-pressed',String(b.dataset.kind===kind)); $('note-dialog').showModal(); $('note-text').focus(); }
 function draw() {
   const live=$('live'), cards=$('cards'); live.replaceChildren(); cards.replaceChildren();

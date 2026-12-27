@@ -17,7 +17,7 @@ tiat rehydrate fork.journey.json --base-url https://example.test --fixtures fixt
 
 Conversion removes origins, credentials, fragments and sensitive query keys, and replaces entered values with aliases. Resolve those aliases with non-sensitive fixtures. Inspect handoffs before sharing: selectors, route paths and annotations may themselves contain sensitive data.
 
-Locators prefer `data-flow-id`, then ARIA, test IDs and name attributes; CSS fallback requires review. XPath-only recordings are rejected unless quarantined with `--allow-fragile`. A manifest uses `tiat-manifest@1`, an app and build ID, route map, and target map with fingerprints. Drift checks accept incoming journeys or committed specs; supply `--previous-manifest` to detect changed fingerprints and accessibility properties.
+Generated locators prefer ARIA, then `data-flow-id`, test IDs and name attributes; use `--prefer-flow-id` to prefer flow IDs; CSS fallback requires review. XPath-only recordings are rejected unless quarantined with `--allow-fragile`. A manifest uses `tiat-manifest@1`, an app and build ID, route map, and target map with fingerprints. Drift checks accept incoming journeys or committed specs; supply `--previous-manifest` to detect changed fingerprints and accessibility properties.
 
 `tiat --help` lists commands. See the TypeScript declarations for the manifest, journey, and adapter shapes.
 
@@ -33,7 +33,7 @@ Run `check-drift --journeys` on incoming handoffs and `check-drift --specs` in C
 
 ## Host adapters
 
-For Stockroom, supply fixture values as JSON and use `--prefer-aria` when the recording includes an accessible role and name. An adapter is an ESM default export and can add setup or teardown without a runtime registry:
+For Stockroom, supply fixture values as JSON and the generator uses an accessible role and name when available. An adapter is an ESM default export and can add setup or teardown without a runtime registry:
 
 ```js
 // stockroom-adapter.mjs
@@ -69,3 +69,9 @@ The workflow has three independent layers:
 - **Layer 2:** Consumer exporters and Playwright deserializers turn handoffs into a team's chosen artifacts. `registerExporter({id, label, export(journey, summary)})` registers an in-memory adapter and returns an unregister function. `getExporters()` lists registered adapters.
 
 Recordings are ephemeral handoffs: share them deliberately, never commit them to the application repository or execute them at runtime. Generated standalone tests can be committed. The CLI continues to import and export Chrome Recorder flows with `convert` and `rehydrate`.
+
+## List placement
+
+Opt-in build transforms compiler-synthesize `data-flow-id`, `data-tiat-item`, and `data-tiat-empty`; developers never invent or maintain these IDs in `src/`. Capture reads placement only when an interaction occurs, with no application runtime logic. It records `only`, `first`, `last`, `middle`, or `empty` without row text. WAI-ARIA `aria-posinset` and `aria-setsize`, or `aria-rowindex` and `aria-rowcount`, support virtualized lists.
+
+Generated Playwright specs default to ARIA-first locators; use `--prefer-flow-id` to prefer compiler-synthesized selectors. List scopes use accessible locators when available and otherwise require the synthesized list attributes. Include a `lists` map in the manifest to check recorded list IDs for drift.

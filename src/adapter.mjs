@@ -35,12 +35,17 @@ export function convertChromeRecording(recording, options = {}) {
   const journey = { schema:'tiat-journey@1', id:options.id || alias(recording.title), title:recording.title, provenance:{ bridge:'dom-only', ...(options.app ? {app:options.app} : {}), ...(options.buildId || options.manifest?.buildId ? {recordedBuildId:options.buildId || options.manifest.buildId} : {}), ...(options.manifest ? {manifestHash:hashManifest(options.manifest)} : {}) }, steps };
   validateJourney(journey); return { journey, warnings, markdown:renderJourneyMarkdown(journey) };
 }
+export function placementDescription(within) {
+  if (!within?.placement) return '';
+  if (within.placement === 'middle') return within.index === undefined ? ' on a middle item' : ` on item ${within.index + 1}${within.count === undefined ? '' : ` of ${within.count}`}`;
+  return ` on the ${{only:'only item', first:'first item', last:'last item', empty:'empty state'}[within.placement]}`;
+}
 export function renderJourneyMarkdown(journey) {
   validateJourney(journey);
   const label = s => s.target?.aria?.name || s.target?.flowId || s.target?.testId || s.target?.nameAttr || 'item';
   const story = journey.steps.map(s => {
     const action = s.op === 'navigate' ? `Opened ${s.routePattern || s.route}` : s.op === 'fill' ? `Entered text in ${label(s)}` : s.op === 'click' ? `Clicked ${label(s)}` : `${s.op} ${label(s)}`;
-    return `- ${s.id}: ${action}${(s.postIts || []).map(n => `\n  - 📌 **${n.kind ? n.kind.replaceAll('-', ' ').replace(/^./, c => c.toUpperCase()) : 'Note'}:** ${JSON.stringify(n.text)}`).join('')}`;
+    return `- ${s.id}: ${action}${s.op === 'navigate' ? '' : placementDescription(s.target?.within)}${(s.postIts || []).map(n => `\n  - 📌 **${n.kind ? n.kind.replaceAll('-', ' ').replace(/^./, c => c.toUpperCase()) : 'Note'}:** ${JSON.stringify(n.text)}`).join('')}`;
   }).join('\n');
   const details = journey.steps.filter(s => s.framework && (s.framework.ops?.length || s.framework.states?.length)).map(s => `- ${s.id}: ${[...(s.framework.ops || []).map(o => `Operation ${o.method || ''} ${o.opId}${o.status ? ` (${o.status})` : ''}`.trim()), ...(s.framework.states || []).map(x => `State ${x.chartId}: ${x.stateBefore || '?'} → ${x.stateAfter || '?'}${x.eventType ? ` (${x.eventType})` : ''}`)].join('; ')}`).join('\n');
   return `# ${journey.title}\n\n${journey.businessNote ? `${journey.businessNote}\n\n` : ''}${story}\n${details ? `\n<details>\n<summary>Technical details</summary>\n\n${details}\n\n</details>\n` : ''}`;

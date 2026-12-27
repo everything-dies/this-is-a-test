@@ -5,22 +5,38 @@
   let picking = false;
   const clearHighlight = () => CSS.highlights?.delete('tiat-pick');
   const send = message => { try { chrome.runtime.sendMessage(message).catch(() => {}); } catch {} };
+  const detectPlacement = el => {
+    const empty = el.closest('[data-tiat-empty]');
+    if (empty) { const list = empty.getAttribute('data-tiat-empty'); return list ? {list, placement:'empty', count:0} : undefined; }
+    const item = el.closest('[data-tiat-item]');
+    if (!item) return;
+    const list = item.getAttribute('data-tiat-item');
+    if (!list) return;
+    const positive = value => /^[1-9]\d*$/.test(value || '') && Number.isSafeInteger(Number(value)) ? Number(value) : 0;
+    let pos = positive(item.getAttribute('aria-posinset')), count = positive(item.getAttribute('aria-setsize'));
+    if (!pos || !count || pos > count) { pos = positive(item.getAttribute('aria-rowindex')); count = positive(item.closest('[aria-rowcount]')?.getAttribute('aria-rowcount')); }
+    let index;
+    if (pos && count && pos <= count) index = pos - 1;
+    else { const siblings = [...(item.parentElement || item.ownerDocument).querySelectorAll(`[data-tiat-item="${CSS.escape(list)}"]`)]; index = siblings.indexOf(item); count = siblings.length; if (index < 0) return; }
+    return {list, placement:count === 1 ? 'only' : index === 0 ? 'first' : index === count - 1 ? 'last' : 'middle', index, count};
+  };
   const target = el => {
     if (!(el instanceof Element)) return {confidence:'fragile', needsReview:true};
+    const within=detectPlacement(el);
     const flowId=el.getAttribute('data-flow-id'), testId=el.getAttribute('data-testid'), nameAttr=el.getAttribute('name');
     const role=el.getAttribute('role') || ({BUTTON:'button',A:'link',INPUT:'textbox',SELECT:'combobox',TEXTAREA:'textbox'}[el.tagName]);
-    const name=el.getAttribute('aria-label') || el.labels?.[0]?.textContent?.trim() || (['BUTTON','A'].includes(el.tagName) ? el.textContent?.trim() : '');
+    const name=el.getAttribute('aria-label') || el.labels?.[0]?.textContent?.trim() || (['BUTTON','A'].includes(el.tagName) && !el.hasAttribute('data-tiat-item') && !el.hasAttribute('data-tiat-empty') ? el.textContent?.trim() : '');
     const aria = name ? {name:name.slice(0,200), ...(role ? {role} : {})} : undefined;
-    if (flowId) return {flowId, ...(aria ? {aria} : {}), confidence:'semantic'};
-    if (aria) return {aria, confidence:'aria'};
-    if (testId || nameAttr) return {...(testId ? {testId} : {nameAttr}), confidence:'testid'};
-    return {fallbackCss:el.tagName.toLowerCase(), confidence:'fragile', needsReview:true};
+    if (flowId) return {flowId, ...(within ? {within} : {}), ...(aria ? {aria} : {}), confidence:'semantic'};
+    if (aria) return {aria, ...(within ? {within} : {}), confidence:'aria'};
+    if (testId || nameAttr) return {...(testId ? {testId} : {nameAttr}), ...(within ? {within} : {}), confidence:'testid'};
+    return {fallbackCss:el.tagName.toLowerCase(), ...(within ? {within} : {}), confidence:'fragile', needsReview:true};
   };
   let framePath=[]; try { let w=window; while(w !== w.top) { const parent=w.parent; const frames=[...parent.document.querySelectorAll('iframe')]; const index=frames.indexOf(w.frameElement); if(index < 0) throw new Error(); framePath.unshift(index); w=parent; } } catch { send({type:'FRAME_ERROR',message:'A frame could not be accessed; its actions may be missing.'}); return; }
   const emit = (op, el, extra={}) => send({type:'STEP', step:{op, target:target(el), ...(framePath.length ? {framePath} : {}), ...extra}});
   if (window === window.top) for (const frame of document.querySelectorAll('iframe')) { try { if (!frame.contentDocument) throw new Error(); } catch { send({type:'FRAME_ERROR',message:'A frame could not be accessed; its actions may be missing.'}); break; } }
   document.addEventListener('click', e => {
-    if (picking) { e.preventDefault(); e.stopImmediatePropagation(); const t=target(e.target); send({type:'ANCHOR',anchor:{...(t.flowId ? {flowId:t.flowId} : {}), ...(t.aria ? {aria:t.aria} : {}), ...(t.testId ? {testId:t.testId} : {}), ...(t.fallbackCss ? {selector:t.fallbackCss} : {})}}); picking=false; clearHighlight(); return; }
+    if (picking) { e.preventDefault(); e.stopImmediatePropagation(); const t=target(e.target); send({type:'ANCHOR',anchor:{...(t.within ? {within:t.within} : {}), ...(t.flowId ? {flowId:t.flowId} : {}), ...(t.aria ? {aria:t.aria} : {}), ...(t.testId ? {testId:t.testId} : {}), ...(t.fallbackCss ? {selector:t.fallbackCss} : {})}}); picking=false; clearHighlight(); return; }
     emit('click',e.target);
   }, {capture:true,signal});
   document.addEventListener('change', e => emit('fill',e.target,{value:{mode:'redacted',kind:'text'}}), {capture:true,signal});

@@ -7,8 +7,11 @@ const optionalString = (value, where) => { if (value !== undefined && typeof val
 const path = (value, where) => { if (value !== undefined && (!Array.isArray(value) || value.some(n => !Number.isSafeInteger(n) || n < 0))) fail(`${where} must be an array of nonnegative integers`); };
 const route = value => typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !/[?#\\\s]/.test(value);
 function target(t, where, inner = false) {
-  keys(t, inner ? ['flowId','aria','matchTextAlias'] : ['flowId','aria','testId','nameAttr','within','fallbackCss','confidence','needsReview'], where);
+  keys(t, inner ? ['flowId','aria','matchTextAlias','list','placement','index','count'] : ['flowId','aria','testId','nameAttr','within','fallbackCss','confidence','needsReview'], where);
   for (const k of ['flowId','testId','nameAttr','fallbackCss','matchTextAlias']) optionalString(t[k], `${where}.${k}`);
+  if (t.list !== undefined && !string(t.list)) fail(`${where}.list must be a non-empty string`);
+  if (t.placement !== undefined && !['only','first','last','middle','empty'].includes(t.placement)) fail(`${where}.placement is invalid`);
+  for (const k of ['index','count']) if (t[k] !== undefined && (!Number.isSafeInteger(t[k]) || t[k] < 0)) fail(`${where}.${k} must be a nonnegative integer`);
   if (t.aria !== undefined) { keys(t.aria, ['role','name'], `${where}.aria`); optionalString(t.aria.role, 'aria.role'); optionalString(t.aria.name, 'aria.name'); }
   if (t.within !== undefined) target(t.within, `${where}.within`, true);
   if (!inner && !['semantic','aria','testid','fragile'].includes(t.confidence)) fail(`${where}.confidence is invalid`);
@@ -39,7 +42,7 @@ export function validateJourney(j) {
       for (const [field, allowed, required] of [['ops',['opId','method','status','aborted'],'opId'],['states',['chartId','stateBefore','stateAfter','eventType'],'chartId']]) if (s.framework[field] !== undefined) { if (!Array.isArray(s.framework[field])) fail(`framework.${field} must be an array`); for (const item of s.framework[field]) { keys(item,allowed,field); if (!string(item[required])) fail(`Invalid ${required}`); for (const k of allowed.filter(k => ![required,'status','aborted'].includes(k))) optionalString(item[k], k); if (item.status !== undefined && (!Number.isInteger(item.status) || item.status < 100 || item.status > 599)) fail('Invalid status'); if (item.aborted !== undefined && typeof item.aborted !== 'boolean') fail('Invalid aborted'); } }
       if (s.framework.signals !== undefined && (!Array.isArray(s.framework.signals) || s.framework.signals.some(x => !['dead_click','rage_click','fault'].includes(x)))) fail('Invalid signals');
     }
-    if (s.postIts !== undefined) { if (!Array.isArray(s.postIts)) fail('postIts must be an array'); for (const note of s.postIts) { keys(note,['text','kind','anchor'],'postIt'); if (typeof note.text !== 'string') fail('postIt.text must be a string'); if (note.kind !== undefined && !['why-i-did-this','looks-wrong','must-work-like-this','must-never-happen'].includes(note.kind)) fail('Invalid postIt kind'); if (note.anchor !== undefined) { keys(note.anchor,['flowId','aria','testId','selector'],'anchor'); for (const k of ['flowId','testId','selector']) optionalString(note.anchor[k],k); if (note.anchor.aria !== undefined) { keys(note.anchor.aria,['role','name'],'anchor.aria'); for (const k of ['role','name']) optionalString(note.anchor.aria[k],k); } } } }
+    if (s.postIts !== undefined) { if (!Array.isArray(s.postIts)) fail('postIts must be an array'); for (const note of s.postIts) { keys(note,['text','kind','anchor'],'postIt'); if (typeof note.text !== 'string') fail('postIt.text must be a string'); if (note.kind !== undefined && !['why-i-did-this','looks-wrong','must-work-like-this','must-never-happen'].includes(note.kind)) fail('Invalid postIt kind'); if (note.anchor !== undefined) { keys(note.anchor,['flowId','aria','testId','selector','within'],'anchor'); for (const k of ['flowId','testId','selector']) optionalString(note.anchor[k],k); if (note.anchor.within !== undefined) target(note.anchor.within,'anchor.within',true); if (note.anchor.aria !== undefined) { keys(note.anchor.aria,['role','name'],'anchor.aria'); for (const k of ['role','name']) optionalString(note.anchor.aria[k],k); } } } }
     if (s.op === 'navigate' && !route(s.route)) fail('navigate requires a route');
     if (s.queryKeys !== undefined && (!Array.isArray(s.queryKeys) || s.queryKeys.some(k => !string(k)))) fail('Invalid queryKeys');
     path(s.framePath, 'step.framePath');
@@ -50,11 +53,12 @@ export function validateJourney(j) {
   return j;
 }
 export function validateManifest(m) {
-  keys(m, ['schema','app','buildId','generatedAt','routes','targets'], 'manifest');
+  keys(m, ['schema','app','buildId','generatedAt','routes','targets','lists'], 'manifest');
   if (m.schema !== 'tiat-manifest@1' || !string(m.app) || !string(m.buildId) || !object(m.routes) || !object(m.targets)) fail('Invalid manifest');
   optionalString(m.generatedAt, 'generatedAt');
   for (const [r, v] of Object.entries(m.routes)) { if (!route(r)) fail('Invalid manifest route'); keys(v, ['folder','title'], 'route'); optionalString(v.folder, 'folder'); optionalString(v.title, 'title'); }
   for (const v of Object.values(m.targets)) { keys(v, ['kind','route','folder','form','field','handler','role','accessibleName','testId','fingerprint'], 'manifest target'); if (!['field','action','control','region','row'].includes(v.kind) || !string(v.fingerprint)) fail('Invalid manifest target'); for (const k of ['route','folder','form','field','handler','role','accessibleName','testId']) optionalString(v[k], k); if (v.route !== undefined && !route(v.route)) fail('Invalid target route'); }
+  if (m.lists !== undefined) { if (!object(m.lists)) fail('lists must be an object'); for (const [id, v] of Object.entries(m.lists)) { if (!string(id)) fail('Invalid list id'); keys(v, ['route','folder','itemKind','hasEmpty'], 'manifest list'); for (const k of ['route','folder','itemKind']) optionalString(v[k], k); if (v.route !== undefined && !route(v.route)) fail('Invalid list route'); if (v.hasEmpty !== undefined && typeof v.hasEmpty !== 'boolean') fail('hasEmpty must be boolean'); } }
   return m;
 }
 const canonical = v => Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : object(v) ? `{${Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v);
