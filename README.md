@@ -205,6 +205,10 @@ Use a credential-free HTTP(S) base URL. Rehydration needs fixtures for redacted 
 
 ## The Name: The Nihilist Spasm Band — "This Is a Test"
 
+[![The Nihilist Spasm Band — This Is a Test (¬x~x=x, 1985)](https://i.ytimg.com/vi/cLMFzSlbSFQ/hqdefault.jpg)](https://www.youtube.com/watch?v=cLMFzSlbSFQ)
+
+> Listen on YouTube: **[Nihilist Spasm Band — "This Is A Test"](https://www.youtube.com/watch?v=cLMFzSlbSFQ)** · **[Full album: *¬x~x=x* (1985)](https://www.youtube.com/watch?v=MellkbL_td0)**
+
 The name comes from **“This Is a Test,”** the Side A opening track of ***`¬x~x=x`*** (often indexed as *`7x~x=x`*), released in **1985** on Steven Stapleton's **United Dairies (`UD 016`)**, and later reissued on CD by Japan's **Alchemy Records (`ARCD-084`)**.
 
 Recorded live at the **Forest City Gallery** in **London, Ontario, Canada**, in December 1984 / January 1985, it captures [The Nihilist Spasm Band](https://en.wikipedia.org/wiki/Nihilist_Spasm_Band): founded in 1965, pioneers of free improvisation and noise, famous for building their own instruments and rejecting rehearsed convention.
