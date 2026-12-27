@@ -1,0 +1,49 @@
+extension/sidepanel.mjs
+  s_2d548346b34a70::t_e483fc6e8719d3 1,10
+src/drift.mjs
+  s_2d548346b34a70::t_7aebf26f11585d 4,7,13-14
+extension/shared/schema.mjs
+  s_2d548346b34a70::t_8bf33c523c24d8 10,12-14,45,56,61
+extension/shared/adapter.mjs
+  s_2d548346b34a70::t_8bf33c523c24d8 38-42,48
+extension/shared/drift.mjs
+  s_2d548346b34a70::t_7aebf26f11585d 4,7,13-14
+README.md
+  s_2d548346b34a70::t_8bf33c523c24d8 20,36,72-77
+src/generate.mjs
+  s_2d548346b34a70::t_8bf33c523c24d8 15,18-34,41,54-55
+  s_2d548346b34a70::t_7aebf26f11585d 16,35-37,42-43,58
+tests/placement.test.mjs
+  s_2d548346b34a70::t_7aebf26f11585d 8,23
+  s_2d548346b34a70::t_95aa822514d11b 1-7,9-22,24-56,58-59
+  s_2d548346b34a70::t_0f1f403f3c2d2b 57
+src/schema.d.ts
+  s_2d548346b34a70::t_e483fc6e8719d3 2-4,7
+src/cli.mjs
+  s_2d548346b34a70::t_e483fc6e8719d3 11,19,29
+src/adapter.mjs
+  s_2d548346b34a70::t_e483fc6e8719d3 38-42,48
+src/schema.mjs
+  s_2d548346b34a70::t_e483fc6e8719d3 10,12-14,45,56,61
+src/adapter.d.ts
+  s_2d548346b34a70::t_0f1f403f3c2d2b 4-5
+extension/content.js
+  s_2d548346b34a70::t_e483fc6e8719d3 8-22,25,30-33,39
+  s_2d548346b34a70::t_7aebf26f11585d 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e60eb68380f902e4eeac3aeeeca402fd16cc6b2b",
+  "prompts": {},
+  "sessions": {
+    "s_2d548346b34a70": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b8f8-19d2-7862-a096-921a93a9bc9b",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
