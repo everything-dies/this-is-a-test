@@ -6,6 +6,14 @@
 
 Domain experts know which flows matter and why, including the bugs and counter-intuitive workarounds that a click alone cannot explain; developers own the fixtures and committed Playwright tests. A `.tiat.json` or `.journey.json` file is an **ephemeral capture and handoff protocol**: share it deliberately, never commit it to an application repository, and never run it at test runtime.
 
+<p>
+  <a href="https://github.com/everything-dies/this-is-a-test/releases/download/v0.2.0/demo.mp4">
+    <img src="docs/demo-preview.gif" alt="this-is-a-test walkthrough on Stockroom: Side Panel capture with Post-its, tiat lint and generate, Playwright run on uninstrumented build, and drift detection" width="100%" />
+  </a>
+</p>
+
+*[Watch full 1080p 60fps demo (`demo.mp4`)](https://github.com/everything-dies/this-is-a-test/releases/download/v0.2.0/demo.mp4) — captured live on [Stockroom](https://github.com/fernandocamargo/framework-demo).*
+
 ---
 
 ## The Closed Loop & 3-Layer Architecture

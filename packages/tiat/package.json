@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/tiat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Short alias package for @everything-dies/this-is-a-test.",
   "license": "MIT",
   "repository": {
@@ -13,7 +13,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@everything-dies/this-is-a-test": "0.1.0"
+    "@everything-dies/this-is-a-test": "0.2.0"
   },
   "exports": {
     ".": {

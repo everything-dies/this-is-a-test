@@ -18,5 +18,17 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest
       - run: npm test
-      - run: npm publish --access public --provenance
-      - run: npm publish ./packages/tiat --access public --provenance
+      - name: Publish packages if needed
+        shell: bash
+        run: |
+          for dir in . ./packages/tiat; do
+            name=$(node -p "require('$dir/package.json').name")
+            version=$(node -p "require('$dir/package.json').version")
+            versions=$(npm view "$name" versions --json 2>/dev/null || echo '[]')
+            published=$(node -e 'const versions = JSON.parse(process.argv[1]); console.log((Array.isArray(versions) ? versions : [versions]).includes(process.argv[2]))' "$versions" "$version")
+            if [ "$published" = true ]; then
+              echo "$name@$version already published; skipping"
+            else
+              npm publish "$dir" --access public --provenance
+            fi
+          done

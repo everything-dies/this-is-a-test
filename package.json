@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/this-is-a-test",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn Chrome Side Panel sessions with blank-first Post-its into privacy-checked, drift-checked, re-hydratable Playwright E2E tests.",
   "license": "MIT",
   "repository": {
